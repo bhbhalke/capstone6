@@ -9,6 +9,20 @@ export interface Device {
   status: DeviceStatus
 }
 
+export interface DeviceCreate {
+  device_id: string
+  name: string
+  device_type: DeviceType
+  ip_address: string
+  status: DeviceStatus
+}
+
+export interface DeviceFilters {
+  search?: string
+  status?: DeviceStatus
+  device_type?: DeviceType
+}
+
 function isDevice(value: unknown): value is Device {
   if (typeof value !== 'object' || value === null) return false
 
@@ -22,16 +36,62 @@ function isDevice(value: unknown): value is Device {
   )
 }
 
-export async function fetchDevices(signal?: AbortSignal): Promise<Device[]> {
-  const response = await fetch('/devices', { signal })
+async function readResponse(response: Response): Promise<unknown> {
+  return response.json().catch(() => null)
+}
+
+function errorMessage(payload: unknown, status: number): string {
+  if (typeof payload === 'object' && payload !== null && 'detail' in payload) {
+    const detail = (payload as { detail: unknown }).detail
+    if (typeof detail === 'string') return detail
+    if (Array.isArray(detail)) {
+      return detail
+        .map((issue) => {
+          if (typeof issue === 'object' && issue !== null && 'msg' in issue) {
+            return String((issue as { msg: unknown }).msg)
+          }
+          return String(issue)
+        })
+        .join('; ')
+    }
+  }
+  return `Request failed with status ${status}.`
+}
+
+export async function fetchDevices(
+  filters: DeviceFilters = {},
+  signal?: AbortSignal,
+): Promise<Device[]> {
+  const query = new URLSearchParams()
+  if (filters.search?.trim()) query.set('search', filters.search.trim())
+  if (filters.status) query.set('status', filters.status)
+  if (filters.device_type) query.set('device_type', filters.device_type)
+  const suffix = query.size > 0 ? `?${query.toString()}` : ''
+  const response = await fetch(`/devices${suffix}`, { signal })
   if (!response.ok) {
-    throw new Error(`Request failed with status ${response.status}.`)
+    throw new Error(errorMessage(await readResponse(response), response.status))
   }
 
-  const payload: unknown = await response.json()
+  const payload: unknown = await readResponse(response)
   if (!Array.isArray(payload) || !payload.every(isDevice)) {
     throw new Error('The device API returned an unexpected response.')
   }
 
+  return payload
+}
+
+export async function createDevice(device: DeviceCreate): Promise<Device> {
+  const response = await fetch('/devices', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(device),
+  })
+  const payload: unknown = await readResponse(response)
+  if (!response.ok) {
+    throw new Error(errorMessage(payload, response.status))
+  }
+  if (!isDevice(payload)) {
+    throw new Error('The device API returned an unexpected response.')
+  }
   return payload
 }
