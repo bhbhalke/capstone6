@@ -11,6 +11,7 @@ from fastapi.responses import JSONResponse, PlainTextResponse
 from app.db.database import Base, engine
 from app.db.models import AlertRow, DeviceRow
 from app.logging_config import configure_logging
+from app.routes.analytics import router as analytics_router
 from app.routes.alerts import router as alerts_router
 from app.routes.devices import router as devices_router
 from app.routes.health import router as health_router
@@ -25,6 +26,8 @@ REQUEST_ID_PATTERN = re.compile(r"[A-Za-z0-9_-]{1,64}\Z")
 async def lifespan(_: FastAPI):
 	configure_logging()
 	Base.metadata.create_all(bind=engine)
+	for index in AlertRow.__table__.indexes:
+		index.create(bind=engine, checkfirst=True)
 	yield
 
 
@@ -109,4 +112,5 @@ async def unexpected_error_handler(request: Request, error: Exception) -> PlainT
 
 app.include_router(devices_router)
 app.include_router(alerts_router)
+app.include_router(analytics_router)
 app.include_router(health_router)

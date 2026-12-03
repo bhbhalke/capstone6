@@ -23,6 +23,38 @@ export interface DeviceFilters {
   device_type?: DeviceType
 }
 
+export interface DeviceTypeAnalytics {
+  device_type: DeviceType
+  online_count: number
+  offline_count: number
+  total_count: number
+}
+
+export interface DeviceAlertAnalytics {
+  device_id: string
+  device_name: string
+  alert_count: number
+}
+
+export interface LatestAlertAnalytics {
+  id: number
+  device_id: string
+  device_name: string
+  message: string
+  timestamp: string
+}
+
+export interface DeviceAnalytics {
+  total_devices: number
+  online_count: number
+  offline_count: number
+  by_device_type: DeviceTypeAnalytics[]
+  total_alerts: number
+  alerts_per_device: DeviceAlertAnalytics[]
+  repeated_alert_devices: DeviceAlertAnalytics[]
+  latest_alerts: LatestAlertAnalytics[]
+}
+
 function isDevice(value: unknown): value is Device {
   if (typeof value !== 'object' || value === null) return false
 
@@ -33,6 +65,21 @@ function isDevice(value: unknown): value is Device {
     (device.device_type === 'router' || device.device_type === 'switch' || device.device_type === 'server') &&
     typeof device.ip_address === 'string' &&
     (device.status === 'online' || device.status === 'offline')
+  )
+}
+
+function isDeviceAnalytics(value: unknown): value is DeviceAnalytics {
+  if (typeof value !== 'object' || value === null) return false
+  const analytics = value as Record<string, unknown>
+  return (
+    typeof analytics.total_devices === 'number' &&
+    typeof analytics.online_count === 'number' &&
+    typeof analytics.offline_count === 'number' &&
+    typeof analytics.total_alerts === 'number' &&
+    Array.isArray(analytics.by_device_type) &&
+    Array.isArray(analytics.alerts_per_device) &&
+    Array.isArray(analytics.repeated_alert_devices) &&
+    Array.isArray(analytics.latest_alerts)
   )
 }
 
@@ -92,6 +139,18 @@ export async function createDevice(device: DeviceCreate): Promise<Device> {
   }
   if (!isDevice(payload)) {
     throw new Error('The device API returned an unexpected response.')
+  }
+  return payload
+}
+
+export async function fetchDeviceAnalytics(signal?: AbortSignal): Promise<DeviceAnalytics> {
+  const response = await fetch('/analytics/devices', { signal })
+  const payload: unknown = await readResponse(response)
+  if (!response.ok) {
+    throw new Error(errorMessage(payload, response.status))
+  }
+  if (!isDeviceAnalytics(payload)) {
+    throw new Error('The analytics API returned an unexpected response.')
   }
   return payload
 }

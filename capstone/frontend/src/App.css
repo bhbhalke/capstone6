@@ -133,3 +133,48 @@
   .device-modal { width: 100%; max-height: 92vh; border-radius: 8px 8px 0 0; }
   .modal-heading, .device-form { padding-inline: 20px; }
 }
+.analytics-grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 14px; margin: 0 0 35px; }
+.analytics-panel { min-width: 0; overflow: hidden; border: 1px solid #dfe5df; border-radius: 5px; background: #fff; }
+.analytics-heading { min-height: 76px; padding-inline: 19px; }
+.analytics-state { min-height: 130px; display: grid; place-content: center; padding: 22px; color: #78867d; font-size: 13px; text-align: center; }
+.analytics-state.state-error { color: #9c4e41; }
+.type-analytics-list { padding: 16px 19px 19px; }
+.analytics-legend { display: flex; justify-content: end; gap: 14px; margin-bottom: 20px; color: #77847c; font-size: 10px; }
+.analytics-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.analytics-legend i { width: 8px; height: 8px; border-radius: 2px; }
+.legend-online, .stacked-online { background: #78a849; }
+.legend-offline, .stacked-offline { background: #cf735e; }
+.type-analytics-row + .type-analytics-row { margin-top: 21px; }
+.type-analytics-heading, .type-analytics-counts { display: flex; align-items: center; justify-content: space-between; }
+.type-analytics-heading { color: #33463b; font-size: 12px; font-weight: 600; text-transform: capitalize; }
+.type-analytics-heading span:last-child { color: #8b968f; font: 10px 'IBM Plex Mono', monospace; text-transform: none; }
+.stacked-track { display: flex; height: 9px; overflow: hidden; margin-top: 9px; border-radius: 5px; background: #edf0ed; }
+.stacked-online, .stacked-offline { min-width: 0; transition: width .3s ease; }
+.type-analytics-counts { margin-top: 6px; color: #869189; font: 10px 'IBM Plex Mono', monospace; }
+.alert-analytics-content { padding: 14px 19px 18px; }
+.alert-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; padding: 2px 0 16px; border-bottom: 1px solid #edf0ed; }
+.alert-metrics div { display: grid; gap: 6px; }
+.alert-metrics span { color: #7b8880; font-size: 11px; }
+.alert-metrics strong { color: #263a30; font: 600 26px/1 'Space Grotesk', sans-serif; font-variant-numeric: tabular-nums; }
+.alert-detail-block { margin-top: 14px; }
+.alert-detail-block h3 { margin: 0 0 9px; color: #4a5b50; font: 600 11px 'IBM Plex Mono', monospace; text-transform: uppercase; }
+.analytics-empty { margin: 0; color: #8a968e; font-size: 12px; }
+.repeat-table { width: 100%; border-collapse: collapse; text-align: left; }
+.repeat-table th { padding: 6px 8px; background: #f7f9f6; color: #8b968f; font: 9px 'IBM Plex Mono', monospace; text-transform: uppercase; }
+.repeat-table td { padding: 8px; border-top: 1px solid #eef1ed; color: #36493e; font-size: 11px; }
+.repeat-table td:first-child { padding-left: 0; }
+.repeat-table td span, .repeat-table td small { display: block; }
+.repeat-table td small { margin-top: 3px; color: #8a968e; font: 9px 'IBM Plex Mono', monospace; }
+.repeat-table td:last-child { width: 58px; text-align: right; }
+.repeat-table td strong { display: inline-grid; min-width: 24px; height: 24px; place-items: center; border-radius: 50%; background: #fbefec; color: #a55343; font: 600 11px 'IBM Plex Mono', monospace; }
+.latest-alert-list { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+.latest-alert-list li { display: grid; grid-template-columns: 7px minmax(0, 1fr); gap: 9px; padding: 9px 0; border-top: 1px solid #eef1ed; }
+.latest-alert-mark { width: 6px; height: 6px; margin-top: 5px; border-radius: 50%; background: #cf735e; }
+.latest-alert-list p { margin: 0; color: #4a5b50; font-size: 11px; line-height: 1.45; }
+.latest-alert-list small { display: block; margin-top: 4px; color: #8a968e; font: 9px 'IBM Plex Mono', monospace; overflow-wrap: anywhere; }
+.latest-alert-list time { grid-column: 2; color: #a0aaa3; font: 9px 'IBM Plex Mono', monospace; }
+@media (max-width: 900px) { .analytics-grid { grid-template-columns: 1fr; } }
+@media (max-width: 460px) {
+  .analytics-heading { padding-inline: 15px; }
+  .type-analytics-list, .alert-analytics-content { padding-inline: 15px; }
+}
